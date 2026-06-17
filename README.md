@@ -291,4 +291,4 @@ Alguns modelos pequenos podem não usar tool calling corretamente. Tente:
 
 ---
 
-**Documentação completa:** [docs/index.html](docs/index.html)
+**Documentação completa:** [docs/index.html](https://tyagoalves.github.io/opencode-lite/)
