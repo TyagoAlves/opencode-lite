@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenCode Lite - Documentação</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --bg3: #21262d;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --accent: #58a6ff;
+    --green: #3fb950;
+    --orange: #d29922;
+    --red: #f85149;
+    --purple: #bc8cff;
+    --cyan: #39d2c0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+  }
+  .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+  /* Header */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 48px 0 32px;
+    text-align: center;
+  }
+  header h1 {
+    font-size: 2.8em;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+  header p { color: var(--text2); font-size: 1.15em; }
+
+  /* Nav */
+  nav {
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    z-index: 100;
+    padding: 12px 0;
+  }
+  nav .container {
+    display: flex;
+    gap: 24px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  nav a {
+    color: var(--text2);
+    text-decoration: none;
+    font-size: 0.9em;
+    white-space: nowrap;
+    transition: color .2s;
+  }
+  nav a:hover { color: var(--accent); }
+
+  /* Sections */
+  section { padding: 48px 0; border-bottom: 1px solid var(--border); }
+  section:last-child { border-bottom: none; }
+  h2 {
+    font-size: 1.8em;
+    font-weight: 600;
+    margin-bottom: 24px;
+    color: var(--accent);
+  }
+  h3 {
+    font-size: 1.3em;
+    font-weight: 600;
+    margin: 32px 0 16px;
+    color: var(--text);
+  }
+  h4 {
+    font-size: 1.1em;
+    font-weight: 600;
+    margin: 24px 0 12px;
+    color: var(--cyan);
+  }
+  p { margin-bottom: 16px; color: var(--text2); }
+  a { color: var(--accent); }
+
+  /* Cards */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+  }
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    transition: border-color .2s;
+  }
+  .card:hover { border-color: var(--accent); }
+  .card h4 { margin: 0 0 8px; color: var(--accent); }
+  .card p { margin: 0; font-size: 0.9em; }
+
+  /* Code */
+  pre {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-size: 0.85em;
+    line-height: 1.5;
+  }
+  code {
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-size: 0.9em;
+    background: var(--bg3);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  pre code { background: none; padding: 0; border-radius: 0; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 0.9em;
+  }
+  th, td {
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    background: var(--bg2);
+    color: var(--text2);
+    font-weight: 600;
+    font-size: 0.85em;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  td { color: var(--text); }
+  tr:hover td { background: var(--bg2); }
+
+  /* Tags */
+  .tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.75em;
+    font-weight: 600;
+    margin: 0 4px 4px 0;
+  }
+  .tag-green { background: rgba(63,185,80,.15); color: var(--green); }
+  .tag-blue { background: rgba(88,166,255,.15); color: var(--accent); }
+  .tag-orange { background: rgba(210,153,34,.15); color: var(--orange); }
+  .tag-red { background: rgba(248,81,73,.15); color: var(--red); }
+  .tag-purple { background: rgba(188,140,255,.15); color: var(--purple); }
+
+  /* Tree */
+  .tree { list-style: none; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 0.85em; }
+  .tree li { padding: 4px 0; color: var(--text2); }
+  .tree li::before { content: '📁 '; margin-right: 6px; }
+  .tree li.file::before { content: '📄 '; }
+  .tree ul { list-style: none; padding-left: 24px; }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 32px 0;
+    color: var(--text2);
+    font-size: 0.85em;
+  }
+
+  @media (max-width: 600px) {
+    header h1 { font-size: 2em; }
+    .card-grid { grid-template-columns: 1fr; }
+    nav .container { gap: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <h1>OpenCode Lite</h1>
+    <p>Assistente de programação com IA local — gratuito, open-source, sem dependência de nuvem</p>
+  </div>
+</header>
+
+<nav>
+  <div class="container">
+    <a href="#sobre">Sobre</a>
+    <a href="#instalacao">Instalação</a>
+    <a href="#uso">Uso</a>
+    <a href="#arquitetura">Arquitetura</a>
+    <a href="#ferramentas">Ferramentas</a>
+    <a href="#configuracao">Configuração</a>
+    <a href="#providers">Providers</a>
+    <a href="#codigo">Código</a>
+  </div>
+</nav>
+
+<main class="container">
+
+<!-- Sobre -->
+<section id="sobre">
+  <h2>Sobre</h2>
+  <p>
+    <strong>OpenCode Lite</strong> é um assistente de programação com inteligência artificial
+    que roda localmente na sua máquina, inspirado no OpenCode. Ele usa modelos de linguagem
+    open-source via <strong>Ollama</strong> e também suporta APIs gratuitas de terceiros
+    (OpenRouter, Groq, GitHub Models, Together AI).
+  </p>
+
+  <div class="card-grid">
+    <div class="card">
+      <h4>🔒 100% Local</h4>
+      <p>Seus dados nunca saem da sua máquina quando usado com Ollama. Privacidade total.</p>
+    </div>
+    <div class="card">
+      <h4>🔧 Ferramentas Poderosas</h4>
+      <p>8 ferramentas integradas: bash, leitura/escrita de arquivos, busca, edição, fetch web.</p>
+    </div>
+    <div class="card">
+      <h4>🌐 Múltiplos Providers</h4>
+      <p>Suporte a Ollama, OpenRouter, Groq, GitHub Models e Together AI. Todos com opções gratuitas.</p>
+    </div>
+    <div class="card">
+      <h4>🎨 CLI Moderna</h4>
+      <p>Interface colorida com <code>rich</code>, markdown, syntax highlighting e spinner de carregamento.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Instalação -->
+<section id="instalacao">
+  <h2>Instalação</h2>
+
+  <h3>Pré-requisitos</h3>
+  <ul style="padding-left:24px;margin-bottom:16px;color:var(--text2)">
+    <li>Python 3.10+</li>
+    <li><a href="https://ollama.com">Ollama</a> instalado (para uso local)</li>
+    <li>Pelo menos um modelo baixado via <code>ollama pull qwen2.5-coder:7b</code></li>
+  </ul>
+
+  <h3>Instalação rápida</h3>
+  <pre><code>cd ~/opencode-lite
+python3 -m pip install -r requirements.txt --break-system-packages
+# Testar:
+python3 main.py</code></pre>
+
+  <h3>Atalho no PATH</h3>
+  <pre><code>ln -sf ~/opencode-lite/run.sh ~/.local/bin/opencode-lite
+# Agora pode rodar de qualquer lugar:
+opencode-lite</code></pre>
+</section>
+
+<!-- Uso -->
+<section id="uso">
+  <h2>Como usar</h2>
+
+  <p>Basta digitar sua pergunta ou tarefa. A IA decide automaticamente quais ferramentas usar.</p>
+
+  <pre><code>$ python3 main.py
+
+╔══════════════════════════════════════╗
+║        OpenCode Lite - IA           ║
+╚══════════════════════════════════════╝
+
+[you] liste os arquivos do diretório atual
+  ⚡ list {"path": "."}
+╭────────────────── list ──────────────────╮
+│ cli.py  config.py  llm.py  main.py       │
+╰──────────────────────────────────────────╯
+╭────────────── 🤖 Resposta ───────────────╮
+│ Aqui estão os arquivos do diretório...   │
+╰──────────────────────────────────────────╯</code></pre>
+
+  <h3>Comandos disponíveis</h3>
+  <table>
+    <tr><th>Comando</th><th>Descrição</th></tr>
+    <tr><td><code>/help</code></td><td>Mostra ajuda</td></tr>
+    <tr><td><code>/exit</code> ou <code>/quit</code></td><td>Sai do programa</td></tr>
+    <tr><td><code>/model &lt;nome&gt;</code></td><td>Troca o modelo ativo (ex: <code>/model llama3.2:3b</code>)</td></tr>
+    <tr><td><code>/provider &lt;nome&gt;</code></td><td>Troca o provider (ollama, openrouter, groq)</td></tr>
+    <tr><td><code>/providers</code></td><td>Lista todos os providers e modelos disponíveis</td></tr>
+    <tr><td><code>/reset</code></td><td>Limpa o histórico da conversa</td></tr>
+    <tr><td><code>/config</code></td><td>Mostra configuração atual</td></tr>
+    <tr><td><code>/key &lt;provider&gt; &lt;key&gt;</code></td><td>Configura chave de API (ex: <code>/key openrouter sk-xxx</code>)</td></tr>
+  </table>
+</section>
+
+<!-- Arquitetura -->
+<section id="arquitetura">
+  <h2>Arquitetura</h2>
+
+<pre><code>opencode-lite/
+├── main.py          # Entry point
+├── __main__.py      # Suporte a python -m
+├── cli.py           # Loop principal (CLI interativa)
+├── llm.py           # Cliente LLM (Ollama nativo + OpenAI)
+├── tools.py         # Definições e execução de ferramentas
+├── config.py        # Gerenciamento de configuração
+├── run.sh           # Script de execução
+└── requirements.txt # Dependências</code></pre>
+
+  <h3>Fluxo de execução</h3>
+  <ol style="padding-left:24px;margin-bottom:16px;color:var(--text2);line-height:2">
+    <li><strong>main.py</strong> inicia o CLI</li>
+    <li><strong>cli.py</strong> coleta input do usuário e envia para o LLM</li>
+    <li><strong>llm.py</strong> formata a requisição com ferramentas e envia ao provider</li>
+    <li>Se o LLM retornar <code>tool_calls</code>, <strong>tools.py</strong> executa a ferramenta</li>
+    <li>O resultado é enviado de volta ao LLM para gerar a resposta final</li>
+    <li>O ciclo repete até o LLM responder sem chamar ferramentas</li>
+  </ol>
+
+  <h3>Providers</h3>
+  <table>
+    <tr><th>Provider</th><th>API</th><th>Custo</th><th>Requer Key</th></tr>
+    <tr><td>Ollama</td><td><code>/api/chat</code> (nativo)</td><td>Grátis (local)</td><td>Não</td></tr>
+    <tr><td>OpenRouter</td><td><code>/v1/chat/completions</code></td><td>Modelos free disponíveis</td><td>Sim</td></tr>
+    <tr><td>Groq</td><td><code>/v1/chat/completions</code></td><td>Free tier generoso</td><td>Sim</td></tr>
+  </table>
+</section>
+
+<!-- Ferramentas -->
+<section id="ferramentas">
+  <h2>Ferramentas</h2>
+  <p>Todas as 8 ferramentas disponíveis para o modelo usar automaticamente:</p>
+
+  <table>
+    <tr><th>Ferramenta</th><th>Descrição</th><th>Parâmetros</th></tr>
+    <tr>
+      <td><code>bash</code></td>
+      <td>Executa comandos no terminal</td>
+      <td><code>command</code> (req), <code>workdir</code>, <code>timeout</code></td>
+    </tr>
+    <tr>
+      <td><code>read</code></td>
+      <td>Lê arquivos ou lista diretórios</td>
+      <td><code>path</code> (req), <code>offset</code>, <code>limit</code></td>
+    </tr>
+    <tr>
+      <td><code>write</code></td>
+      <td>Cria/sobrescreve arquivos</td>
+      <td><code>path</code> (req), <code>content</code> (req)</td>
+    </tr>
+    <tr>
+      <td><code>edit</code></td>
+      <td>Substitui texto em arquivos</td>
+      <td><code>path</code> (req), <code>old_string</code> (req), <code>new_string</code> (req), <code>replace_all</code></td>
+    </tr>
+    <tr>
+      <td><code>grep</code></td>
+      <td>Busca regex em arquivos</td>
+      <td><code>pattern</code> (req), <code>path</code>, <code>include</code></td>
+    </tr>
+    <tr>
+      <td><code>glob</code></td>
+      <td>Encontra arquivos por padrão</td>
+      <td><code>pattern</code> (req), <code>path</code></td>
+    </tr>
+    <tr>
+      <td><code>web_fetch</code></td>
+      <td>Faz fetch de URLs</td>
+      <td><code>url</code> (req)</td>
+    </tr>
+    <tr>
+      <td><code>list</code></td>
+      <td>Lista conteúdo de diretório</td>
+      <td><code>path</code></td>
+    </tr>
+  </table>
+</section>
+
+<!-- Configuração -->
+<section id="configuracao">
+  <h2>Configuração</h2>
+
+  <p>Arquivo de configuração: <code>~/.config/opencode-lite/config.json</code></p>
+
+  <pre><code>{
+  "primary_provider": "ollama",
+  "ollama": {
+    "base_url": "http://localhost:11434",
+    "model": "qwen2.5-coder:7b"
+  },
+  "openrouter": {
+    "api_key": "",
+    "base_url": "https://openrouter.ai/api/v1",
+    "model": "mistralai/mistral-7b-instruct:free"
+  },
+  "groq": {
+    "api_key": "",
+    "base_url": "https://api.groq.com/openai/v1",
+    "model": "mixtral-8x7b-32768"
+  }
+}</code></pre>
+
+  <p>Você pode alterar a configuração diretamente no arquivo ou pelos comandos internos:</p>
+  <pre><code>/provider openrouter    # Troca para OpenRouter
+/model llama3.2:3b      # Troca o modelo
+/key groq gsk_sua_key   # Configura chave da Groq</code></pre>
+</section>
+
+<!-- Providers -->
+<section id="providers">
+  <h2>Providers gratuitos</h2>
+
+  <p>Além do Ollama (local), o OpenCode Lite suporta várias APIs gratuitas:</p>
+
+  <table>
+    <tr><th>Serviço</th><th>Modelos gratuitos</th><th>Variável de ambiente</th></tr>
+    <tr>
+      <td>OpenRouter</td>
+      <td><code>mistralai/mistral-7b-instruct:free</code>, <code>huggingfaceh4/zephyr-7b-beta:free</code>, <code>microsoft/phi-3-mini-128k-instruct:free</code></td>
+      <td><code>OPENROUTER_API_KEY</code></td>
+    </tr>
+    <tr>
+      <td>Groq</td>
+      <td><code>mixtral-8x7b-32768</code>, <code>llama3-70b-8192</code>, <code>llama3-8b-8192</code>, <code>gemma2-9b-it</code></td>
+      <td><code>GROQ_API_KEY</code></td>
+    </tr>
+    <tr>
+      <td>GitHub Models</td>
+      <td><code>gpt-4o-mini</code>, <code>gpt-4o</code>, <code>Llama-3.1-70B-Instruct</code>, <code>Llama-3.1-8B-Instruct</code></td>
+      <td><code>GITHUB_TOKEN</code></td>
+    </tr>
+    <tr>
+      <td>Together AI</td>
+      <td><code>mistralai/Mixtral-8x7B-Instruct-v0.1</code>, <code>meta-llama/Llama-3-8b-chat-hf</code></td>
+      <td><code>TOGETHER_API_KEY</code></td>
+    </tr>
+  </table>
+</section>
+
+<!-- Código -->
+<section id="codigo">
+  <h2>Estrutura do código</h2>
+
+  <h3><code>main.py</code> — Entry point</h3>
+  <pre><code>import sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from cli import main
+if __name__ == "__main__":
+    main()</code></pre>
+
+  <h3><code>cli.py</code> — Loop principal</h3>
+  <p>Gerencia a interface CLI com <code>rich</code>, processa comandos (<code>/help</code>, <code>/exit</code>, etc.), mantém o histórico da conversa e coordena o ciclo de tool calling.</p>
+
+  <h3><code>llm.py</code> — Cliente LLM</h3>
+  <p>Abstrai a comunicação com diferentes providers. Usa a API nativa do Ollama (<code>/api/chat</code>) para suporte a tool calling e a API compatível com OpenAI para demais providers. Inclui fallback parser que extrai chamadas de ferramenta do conteúdo textual do modelo.</p>
+
+  <h3><code>tools.py</code> — Sistema de ferramentas</h3>
+  <p>Define 8 ferramentas no formato OpenAI function calling e suas respectivas implementações. Cada ferramenta tem validação de entrada e tratamento de erros.</p>
+
+  <h3><code>config.py</code> — Configuração</h3>
+  <p>Gerencia configuração persistente em <code>~/.config/opencode-lite/config.json</code>. Suporta múltiplos providers e chaves de API.</p>
+</section>
+
+</main>
+
+<footer>
+  <div class="container">
+    <p>OpenCode Lite — Feito com ❤️ para programadores que valorizam privacidade e liberdade</p>
+  </div>
+</footer>
+
+</body>
+</html>
