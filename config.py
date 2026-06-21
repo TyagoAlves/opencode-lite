@@ -72,7 +72,23 @@ DEFAULT_CONFIG = {
 }
 
 
+def _load_dotenv():
+    env_path = Path(".env")
+    if not env_path.exists():
+        env_path = Path.home() / ".config" / "opencode-lite" / ".env"
+    if env_path.exists():
+        for line in env_path.read_text().splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, _, val = line.partition("=")
+            key, val = key.strip(), val.strip().strip("\"'")
+            if key and not os.environ.get(key):
+                os.environ[key] = val
+
+
 def load_config():
+    _load_dotenv()
     if CONFIG_FILE.exists():
         try:
             with open(CONFIG_FILE) as f:

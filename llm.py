@@ -29,7 +29,7 @@ def get_system_prompt():
         "8. Seja conciso e direto nas respostas\n"
         "9. Responda em português\n"
         "10. NÃO pare ou mate processos\n"
-        "11. Trabalhe em /home/tyago/opencode-lite\n\n"
+        f"11. Trabalhe em {os.path.dirname(os.path.abspath(__file__))}\n\n"
         "IMPORTANTE: Continue usando ferramentas até completar a tarefa. "
         "Nunca pare no meio do caminho. Se uma ferramenta falhar, tente outra."
     )
