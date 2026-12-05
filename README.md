@@ -1,237 +1,494 @@
-# OpenCode Lite — Assistente de Programação com IA
+# OpenCode Lite — AI Coding Assistant
 
-> **🤖 Assistente de programação com IA local** — gratuito, open-source, sem dependência de nuvem.  
-> Use modelos open-source via **Ollama** ou APIs gratuitas (OpenRouter, Groq, GitHub Models).
+**Assistente de programação com IA, ferramentas integradas e execução local opcional.**
 
-OpenCode Lite é um assistente de programação com inteligência artificial que roda localmente na sua máquina. Inspirado no OpenCode, ele usa **tool calling** para executar comandos, ler/escrever arquivos, buscar código e muito mais — tudo automaticamente.
+O OpenCode Lite é um assistente de programação desenvolvido em Python que utiliza modelos de linguagem para compreender solicitações, interagir com arquivos, executar comandos e auxiliar em tarefas de desenvolvimento.
+
+Inspirado conceitualmente no OpenCode, o projeto implementa um fluxo de agente baseado em **Tool Calling**, permitindo que o modelo selecione ferramentas conforme o contexto da conversa.
+
+Utilize modelos locais por meio do Ollama ou conecte provedores externos compatíveis.
+
+[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![CLI](https://img.shields.io/badge/Interface-CLI-5C5C5C)](#interface-cli)
+[![AI](https://img.shields.io/badge/AI-Tool%20Calling-8A2BE2)](#arquitetura)
+[![Local AI](https://img.shields.io/badge/Local%20AI-Ollama-2ea44f)](#ollama-local)
+[![Providers](https://img.shields.io/badge/Providers-Multi--provider-blue)](#provedores)
+
+---
+
+## Índice
+
+1. [Visão geral](#visão-geral)
+2. [Funcionalidades](#funcionalidades)
+3. [Arquitetura](#arquitetura)
+4. [Ferramentas integradas](#ferramentas-integradas)
+5. [Requisitos](#requisitos)
+6. [Instalação](#instalação)
+7. [Primeira execução](#primeira-execução)
+8. [Provedores](#provedores)
+9. [Comandos da CLI](#comandos-da-cli)
+10. [Exemplos de utilização](#exemplos-de-utilização)
+11. [Configuração](#configuração)
+12. [Segurança e limitações](#segurança-e-limitações)
+13. [Testes e desenvolvimento](#testes-e-desenvolvimento)
+14. [Estrutura do projeto](#estrutura-do-projeto)
+15. [Licença](#licença)
+
+---
+
+## Visão geral
+
+O OpenCode Lite busca tornar a assistência de programação com inteligência artificial acessível por meio de uma interface de terminal simples e extensível.
+
+Em vez de apenas responder perguntas, o agente pode solicitar a execução de ferramentas para interagir com o ambiente de desenvolvimento.
+
+Entre as operações disponíveis estão:
+
+- Executar comandos no terminal.
+- Ler e criar arquivos.
+- Editar trechos de código.
+- Pesquisar conteúdo por expressão regular.
+- Localizar arquivos por padrões.
+- Consultar URLs.
+- Listar diretórios.
+
+O usuário conversa com o agente, o modelo interpreta a solicitação e, quando necessário, solicita uma ou mais ferramentas. Os resultados retornam ao modelo para continuar o processamento.
+
+### Principais características
+
+| Funcionalidade | Descrição |
+|---|---|
+| Tool Calling | Seleção automática de ferramentas pelo modelo. |
+| 8 ferramentas integradas | Operações de terminal, arquivos, busca e consulta web. |
+| Multi-provider | Integração com Ollama e provedores externos. |
+| Fallback parser | Compatibilidade adicional para interpretar chamadas de ferramentas em respostas textuais. |
+| Histórico de conversa | Preservação do contexto entre mensagens. |
+| CLI interativa | Interface com cores, Markdown e destaque de sintaxe via Rich. |
+| Configuração persistente | Armazenamento das preferências e configurações locais. |
+| Execução local | Possibilidade de utilizar modelos via Ollama sem enviar prompts ao provedor de inferência em nuvem. |
 
 ## Funcionalidades
 
-| Funcionalidade | Descrição |
-|----------------|-----------|
-| **Tool Calling automático** | O modelo decide quando e qual ferramenta usar baseado no contexto |
-| **8 Ferramentas integradas** | bash, read, write, edit, grep, glob, web_fetch, list |
-| **Multi-provider** | Ollama (local), OpenRouter, Groq — todos com opções gratuitas |
-| **Fallback parser** | Extrai chamadas de ferramenta mesmo quando o modelo não usa o formato oficial |
-| **Histórico de conversa** | Mantém contexto entre mensagens para respostas coerentes |
-| **CLI Moderna** | Interface colorida com `rich`, markdown, syntax highlighting |
-| **Configuração persistente** | Salva provider, modelo e chaves em `~/.config/opencode-lite/` |
-| **100% Local (opcional)** | Com Ollama, seus dados nunca saem da máquina |
+### Agente baseado em ferramentas
 
-## Estrutura do Projeto
+O modelo pode selecionar ferramentas conforme a necessidade da tarefa, evitando depender exclusivamente de respostas textuais.
 
-```
-opencode-lite/
-├── main.py              # Entry point (executável)
-├── __main__.py          # Suporte a python -m
-├── cli.py               # Loop principal (CLI interativa)
-├── llm.py               # Cliente LLM (Ollama nativo + OpenAI)
-├── tools.py             # 8 ferramentas + execução
-├── config.py            # Gerenciamento de configuração
-├── run.sh               # Script de execução
-├── requirements.txt     # Dependências (rich, httpx)
-└── docs/
-    └── index.html       # Documentação completa
-```
+Exemplo de fluxo:
+
+1. O usuário solicita uma operação.
+2. O modelo interpreta o pedido.
+3. O modelo solicita uma ferramenta.
+4. O OpenCode Lite executa a operação.
+5. O resultado é devolvido ao modelo.
+6. O ciclo continua até que o modelo produza uma resposta final.
+
+### Multi-provider
+
+A aplicação permite utilizar diferentes provedores de modelos de linguagem, incluindo:
+
+- Ollama para inferência local.
+- OpenRouter.
+- Groq.
+- GitHub Models.
+- Together AI, conforme disponibilidade da implementação.
+
+### Fallback parser
+
+Alguns modelos podem não produzir chamadas de ferramentas no formato estruturado esperado.
+
+O projeto inclui um parser alternativo para tentar interpretar chamadas representadas em texto.
+
+Esse mecanismo amplia a compatibilidade, mas não garante que toda resposta textual represente uma chamada válida ou segura.
+
+---
 
 ## Arquitetura
 
-```
-Usuário ──> cli.py ──> llm.py ──> Ollama/API
-                 ▲                  │
-                 │           ┌──────▼──────┐
-                 │           │  Resposta   │
-                 │           │ contém      │
-                 │           │ tool_calls? │
-                 │           └──┬───┬──────┘
-                 │              │   │
-                 │           Sim │   │ Não
-                 │              │   │
-                 │     ┌────────┘   │
-                 │     ▼           ▼
-                 │  Executa    Exibe
-                 │  ferramenta resposta
-                 │     │
-                 └─────┘
-              (loop até não
-               ter tool_calls)
+O projeto separa a interface, a comunicação com modelos, a execução das ferramentas e o gerenciamento de configurações.
+
+```mermaid
+flowchart TD
+    A["Usuário"] --> B["CLI — cli.py"]
+    B --> C["Cliente LLM — llm.py"]
+    C --> D["Ollama / API externa"]
+    D --> E{"Resposta contém tool_calls?"}
+    E -->|Sim| F["Interpretar chamada"]
+    E -->|Não| G["Exibir resposta"]
+    F --> H["Executor de ferramentas — tools.py"]
+    H --> I["Resultado da ferramenta"]
+    I --> C
+    G --> J["Próxima interação"]
+    C -.-> K["Configuração — config.py"]
 ```
 
 ### Componentes
 
-| Componente | Responsabilidade |
-|------------|------------------|
-| `cli.py` | Interface com usuário, comandos (/help, /exit), ciclo tool calling |
-| `llm.py` | Comunicação com APIs (Ollama nativo + OpenAI compatível) |
-| `tools.py` | Definição das 8 ferramentas (formato OpenAI function calling) |
-| `config.py` | Configuração persistente em JSON |
+| Arquivo | Responsabilidade |
+|---|---|
+| `main.py` | Ponto de entrada da aplicação. |
+| `__main__.py` | Permite executar o projeto com `python -m`. |
+| `cli.py` | Interface interativa, comandos e ciclo de tool calling. |
+| `llm.py` | Comunicação com Ollama e APIs compatíveis com OpenAI. |
+| `tools.py` | Definição, interpretação e execução das oito ferramentas. |
+| `config.py` | Gerenciamento das configurações persistentes. |
+
+### Ciclo de execução
+
+O agente utiliza um fluxo iterativo de interação com o modelo.
+
+```text
+Solicitação do usuário
+        |
+        v
+Envio do contexto ao modelo
+        |
+        v
+Análise da resposta
+        |
+        +----> Resposta final
+        |
+        +----> Chamada de ferramenta
+                    |
+                    v
+              Execução local
+                    |
+                    v
+              Retorno do resultado
+                    |
+                    v
+              Nova chamada ao modelo
+```
+
+O ciclo termina quando o modelo retorna uma resposta sem novas chamadas de ferramentas ou quando ocorre uma condição de interrupção ou erro.
+
+---
+
+## Ferramentas integradas
+
+O OpenCode Lite disponibiliza oito ferramentas para interação com o ambiente.
+
+| Ferramenta | Responsabilidade | Parâmetros principais |
+|---|---|---|
+| `bash` | Executar comandos no terminal. | `command`, `workdir`, `timeout` |
+| `read` | Ler arquivos ou listar diretórios. | `path`, `offset`, `limit` |
+| `write` | Criar ou sobrescrever arquivos. | `path`, `content` |
+| `edit` | Substituir conteúdo em arquivos. | `path`, `old_string`, `new_string`, `replace_all` |
+| `grep` | Pesquisar expressões regulares. | `pattern`, `path`, `include` |
+| `glob` | Localizar arquivos por padrões. | `pattern`, `path` |
+| `web_fetch` | Consultar conteúdo de URLs. | `url` |
+| `list` | Listar diretórios. | `path` |
+
+### Exemplos de operações
+
+**Terminal**
+
+```bash
+python3 --version
+```
+
+**Busca de arquivos**
+
+```text
+**/*.py
+```
+
+**Busca de conteúdo**
+
+```text
+pattern: def main
+include: *.py
+```
+
+**Criação de arquivo**
+
+```python
+print("Hello World!")
+```
+
+As operações são executadas pelas ferramentas correspondentes, conforme as chamadas produzidas pelo modelo.
+
+---
+
+## Requisitos
+
+### Ambiente
+
+- Python 3.10 ou superior.
+- pip.
+- Terminal compatível com a biblioteca Rich.
+- Conexão com a internet para provedores externos.
+- Ollama instalado, caso queira utilizar modelos locais.
+
+### Dependências Python
+
+As dependências principais são:
+
+| Biblioteca | Finalidade |
+|---|---|
+| `rich` | Interface de terminal, cores e formatação. |
+| `httpx` | Comunicação HTTP com os provedores. |
+
+As versões e dependências adicionais devem ser consultadas em `requirements.txt`.
+
+---
 
 ## Instalação
 
-### Pré-requisitos
-
-- Python 3.10+
-- [Ollama](https://ollama.com) instalado (para uso local)
-- Modelo baixado: `ollama pull qwen2.5-coder:7b` ou `ollama pull llama3.2:3b`
-
-### Instalação rápida
+Clone o repositório:
 
 ```bash
-# Clonar
 git clone https://github.com/TyagoAlves/opencode-lite.git
+
 cd opencode-lite
+```
 
-# Instalar dependências
+Instale as dependências:
+
+```bash
 pip install -r requirements.txt
+```
 
-# Executar
+Execute:
+
+```bash
 python3 main.py
 ```
 
 ### Atalho no PATH
 
+Em sistemas Linux, caso o script `run.sh` esteja configurado para execução:
+
 ```bash
-ln -sf ~/opencode-lite/run.sh ~/.local/bin/opencode-lite
-# Agora pode rodar de qualquer lugar:
+mkdir -p ~/.local/bin
+
+chmod +x run.sh
+
+ln -sf "$(pwd)/run.sh" ~/.local/bin/opencode-lite
+```
+
+Certifique-se de que `~/.local/bin` esteja no PATH.
+
+Depois:
+
+```bash
 opencode-lite
 ```
 
-## Quickstart
+---
+
+## Primeira execução
+
+### Ollama local
+
+Instale o [Ollama](https://ollama.com) e obtenha um modelo compatível:
 
 ```bash
-$ opencode-lite
+ollama pull qwen2.5-coder:7b
+```
 
+Ou utilize uma opção menor:
+
+```bash
+ollama pull llama3.2:3b
+```
+
+Inicie o serviço Ollama:
+
+```bash
+ollama serve
+```
+
+Em outro terminal, execute:
+
+```bash
+python3 main.py
+```
+
+O modelo configurado deve estar disponível no Ollama.
+
+### Exemplo de interação
+
+```text
 ╔══════════════════════════════════════╗
-║        OpenCode Lite - IA           ║
+║          OpenCode Lite - IA          ║
 ╚══════════════════════════════════════╝
 
 [you] qual a versão do Python?
 
-  ⚡ bash {"command": "python3 --version"}
+⚡ bash {"command": "python3 --version"}
+
 ╭────────────────── bash ──────────────────╮
 │ Python 3.12.3                            │
 ╰──────────────────────────────────────────╯
+
 ╭────────────── 🤖 Resposta ───────────────╮
 │ Python 3.12.3 está instalado!            │
 ╰──────────────────────────────────────────╯
 ```
 
-## Ferramentas
+*Saída ilustrativa do fluxo de execução.*
 
-| Ferramenta | Descrição | Parâmetros |
-|------------|-----------|------------|
-| `bash` | Executa comandos no terminal | `command` (req), `workdir`, `timeout` |
-| `read` | Lê arquivos ou lista diretórios | `path` (req), `offset`, `limit` |
-| `write` | Cria/sobrescreve arquivos | `path` (req), `content` (req) |
-| `edit` | Substitui texto em arquivos | `path` (req), `old_string` (req), `new_string` (req), `replace_all` |
-| `grep` | Busca regex em arquivos | `pattern` (req), `path`, `include` |
-| `glob` | Encontra arquivos por padrão | `pattern` (req), `path` |
-| `web_fetch` | Fetch de URLs | `url` (req) |
-| `list` | Lista diretório | `path` |
+---
 
-## Providers
+## Provedores
 
-### Ollama (local) — Recomendado
+O OpenCode Lite foi desenvolvido para trabalhar com diferentes provedores de modelos.
 
-Modelos locais gratuitos.100% offline e privado.
+A disponibilidade efetiva depende dos adaptadores implementados no projeto, dos modelos disponibilizados por cada serviço e do suporte a chamadas de ferramentas.
 
-| Modelo | Parâmetros | Contexto |
-|--------|------------|----------|
-| `qwen2.5-coder:7b` | 7.6B | 32K |
-| `qwen2.5-coder:3b` | 3.1B | 32K |
-| `llama3.2:3b` | 3.2B | 131K |
-| `llama3.2:1b` | 1.2B | 131K |
+### Ollama — inferência local
 
-### OpenRouter (gratuito)
+O [Ollama](https://ollama.com) permite executar modelos de linguagem na própria máquina.
 
-Modelos gratuitos via API. Chave em [openrouter.ai/keys](https://openrouter.ai/keys).
+Modelos apresentados como referências no projeto:
 
-Modelos gratuitos: `mistralai/mistral-7b-instruct:free`, `huggingfaceh4/zephyr-7b-beta:free`, `microsoft/phi-3-mini-128k-instruct:free`
+| Modelo | Tamanho aproximado | Perfil |
+|---|---:|---|
+| `qwen2.5-coder:7b` | 7,6B | Programação e tarefas de código. |
+| `qwen2.5-coder:3b` | 3,1B | Alternativa menor para programação. |
+| `llama3.2:3b` | 3,2B | Modelo compacto. |
+| `llama3.2:1b` | 1,2B | Alternativa para máquinas com menos recursos. |
 
-### Groq (gratuito)
+Os requisitos de memória, velocidade e qualidade variam conforme hardware, quantização e tamanho do contexto.
 
-Inferência ultrarrápida. Chave em [console.groq.com/keys](https://console.groq.com/keys).
+**Privacidade:** com Ollama local, as solicitações enviadas ao modelo podem permanecer na máquina. Entretanto, ferramentas como `web_fetch` e comandos que acessam a internet continuam podendo realizar conexões externas.
 
-Modelos: `mixtral-8x7b-32768`, `llama3-70b-8192`, `llama3-8b-8192`, `gemma2-9b-it`
+### OpenRouter
 
-### GitHub Models (gratuito)
+[OpenRouter](https://openrouter.ai/) oferece acesso a diferentes modelos por uma API unificada.
 
-Modelos via GitHub Token. Chave em [github.com/settings/tokens](https://github.com/settings/tokens).
+A disponibilidade de modelos gratuitos depende das condições atuais do serviço.
 
-Modelos: `gpt-4o-mini`, `gpt-4o`, `Llama-3.1-70B-Instruct`, `Llama-3.1-8B-Instruct`
+### Groq
 
-### Together AI (gratuito)
+[Groq](https://groq.com/) disponibiliza inferência por API, com foco em desempenho.
 
-Chave em [together.ai](https://together.ai).
+A seleção de modelos e os limites de uso dependem da oferta vigente.
 
-Modelos: `mistralai/Mixtral-8x7B-Instruct-v0.1`, `meta-llama/Llama-3-8b-chat-hf`
+### GitHub Models
 
-## Comandos
+[GitHub Models](https://github.com/marketplace/models) oferece acesso a modelos por meio de serviços associados ao GitHub.
+
+A autenticação, os limites e os modelos disponíveis devem ser consultados na documentação atual do serviço.
+
+### Together AI
+
+[Together AI](https://www.together.ai/) oferece acesso a modelos por API.
+
+A disponibilidade e os custos dependem do plano e das condições de utilização.
+
+> **Compatibilidade:** a presença de um provedor nesta documentação não significa que todos os modelos ofereçam suporte equivalente a tool calling. Consulte a implementação e a documentação do serviço antes de escolher um modelo.
+
+---
+
+## Comandos da CLI
+
+A interface disponibiliza comandos para controlar a sessão e as configurações.
 
 | Comando | Descrição |
-|---------|-----------|
-| `/help` | Mostra ajuda completa |
-| `/exit` ou `/quit` | Sai do programa |
-| `/model <nome>` | Troca o modelo (ex: `/model llama3.2:3b`) |
-| `/provider <nome>` | Troca o provider (ollama, openrouter, groq) |
-| `/providers` | Lista providers e modelos disponíveis |
-| `/reset` | Limpa o histórico da conversa |
-| `/config` | Mostra configuração atual |
-| `/key <provider> <key>` | Configura chave de API |
+|---|---|
+| `/help` | Exibe a ajuda. |
+| `/exit` | Encerra a aplicação. |
+| `/quit` | Encerra a aplicação. |
+| `/model <nome>` | Seleciona outro modelo. |
+| `/provider <nome>` | Seleciona outro provedor. |
+| `/providers` | Lista provedores e modelos configurados. |
+| `/reset` | Limpa o histórico da conversa. |
+| `/config` | Exibe a configuração atual. |
+| `/key <provider> <key>` | Configura uma chave de API. |
 
-## Exemplos
+Os provedores aceitos pelo comando `/provider` dependem da implementação disponível na versão executada.
 
-### Buscar arquivos por padrão
+---
 
-```bash
+## Exemplos de utilização
+
+### 1. Localizar arquivos
+
+```text
 [you] encontre todos os arquivos .py no projeto
 
-  ⚡ glob {"pattern": "**/*.py"}
-╭────────────────── glob ──────────────────╮
-│ /home/tyago/opencode-lite/main.py        │
-│ /home/tyago/opencode-lite/cli.py         │
-│ /home/tyago/opencode-lite/llm.py         │
-│ /home/tyago/opencode-lite/tools.py       │
-╰──────────────────────────────────────────╯
+⚡ glob {"pattern": "**/*.py"}
 ```
 
-### Criar e editar arquivos
+Resultado ilustrativo:
 
-```bash
+```text
+main.py
+cli.py
+llm.py
+tools.py
+```
+
+### 2. Criar e executar um arquivo
+
+```text
 [you] crie um arquivo hello.py com um print
-
-  ⚡ write {"path": "hello.py", "content": "print('Hello World!')"}
-  ⚡ bash {"command": "python3 hello.py"}
-╭────────────────── bash ──────────────────╮
-│ Hello World!                             │
-╰──────────────────────────────────────────╯
 ```
 
-### Buscar conteúdo em arquivos
+O modelo pode solicitar:
 
-```bash
-[you] procure por 'def main' nos arquivos
-
-  ⚡ grep {"pattern": "def main", "include": "*.py"}
-╭────────────────── grep ──────────────────╮
-│ cli.py:118:def main():                   │
-╰──────────────────────────────────────────╯
+```json
+{
+  "path": "hello.py",
+  "content": "print('Hello World!')"
+}
 ```
 
-### Fetch de API pública
+Depois, pode solicitar a execução:
 
-```bash
-[you] busque o JSON de https://api.github.com/repos/TyagoAlves/opencode-lite
-
-  ⚡ web_fetch {"url": "https://api.github.com/repos/TyagoAlves/opencode-lite"}
-╭────────────── web_fetch ───────────────╮
-│ {"name": "opencode-lite", ...}         │
-╰────────────────────────────────────────╯
+```json
+{
+  "command": "python3 hello.py"
+}
 ```
+
+Resultado:
+
+```text
+Hello World!
+```
+
+### 3. Pesquisar conteúdo
+
+```text
+[you] procure por 'def main' nos arquivos Python
+```
+
+Chamada ilustrativa:
+
+```json
+{
+  "pattern": "def main",
+  "include": "*.py"
+}
+```
+
+### 4. Consultar uma API pública
+
+```text
+[you] busque o JSON do repositório no GitHub
+```
+
+A ferramenta `web_fetch` pode consultar:
+
+```text
+https://api.github.com/repos/TyagoAlves/opencode-lite
+```
+
+Os exemplos demonstram o tipo de operação disponível. As chamadas reais dependem da interpretação do modelo.
+
+---
 
 ## Configuração
 
-Arquivo: `~/.config/opencode-lite/config.json`
+O arquivo de configuração é armazenado em:
+
+```text
+~/.config/opencode-lite/config.json
+```
+
+Exemplo ilustrativo:
 
 ```json
 {
@@ -248,47 +505,138 @@ Arquivo: `~/.config/opencode-lite/config.json`
   "groq": {
     "api_key": "",
     "base_url": "https://api.groq.com/openai/v1",
-    "model": "mixtral-8x7b-32768"
+    "model": "MODELO_CONFIGURADO"
   }
 }
 ```
 
-## FAQ
+A configuração efetiva depende dos provedores suportados pela versão instalada.
 
-**Precisa de internet para usar?**
-Com Ollama (local), não. Com OpenRouter/Groq, sim.
+### Variáveis de ambiente
 
-**Quanto custa?**
-100% gratuito com Ollama. OpenRouter e Groq têm modelos gratuitos.
-
-**Qual modelo usar?**
-`qwen2.5-coder:7b` é o mais capaz. `llama3.2:3b` é mais rápido. `llama3.2:1b` para máquinas fracas.
-
-**Como configurar uma API key?**
-Use `/key openrouter sk-xxx` ou defina a variável de ambiente (`OPENROUTER_API_KEY`, `GROQ_API_KEY`, etc.).
-
-## Troubleshooting
-
-### Erro de conexão com Ollama
+O projeto documenta suporte a variáveis de ambiente para credenciais, como:
 
 ```bash
-# Verificar se o Ollama está rodando
-ollama serve
-
-# Verificar modelos disponíveis
-ollama list
+OPENROUTER_API_KEY
+GROQ_API_KEY
 ```
 
-### Modelo não usa ferramentas
+Evite compartilhar o arquivo de configuração quando ele contiver chaves privadas.
 
-Alguns modelos pequenos podem não usar tool calling corretamente. Tente:
-- `/model qwen2.5-coder:7b` (mais capaz)
-- `/model llama3.2:3b` (bom suporte a tools)
+Em sistemas Linux, restrinja as permissões do arquivo:
 
-## Licenciamento
-
-100% open source. Construído sobre Python, Ollama, rich e httpx.
+```bash
+chmod 600 ~/.config/opencode-lite/config.json
+```
 
 ---
 
-**Documentação completa:** [docs/index.html](https://tyagoalves.github.io/opencode-lite/)
+## Segurança e limitações
+
+O OpenCode Lite pode executar operações reais no ambiente local. Por isso, seu uso exige atenção.
+
+### Execução de comandos
+
+A ferramenta `bash` pode executar comandos que:
+
+- Modificam arquivos.
+- Instalam ou removem programas.
+- Alteram configurações do sistema.
+- Acessam a rede.
+- Apagam dados.
+
+O modelo pode interpretar incorretamente uma solicitação ou sugerir um comando inadequado.
+
+**Não execute o agente em diretórios sensíveis ou com privilégios administrativos desnecessários. Revise operações de impacto antes de executá-las.**
+
+### Acesso a arquivos
+
+As ferramentas de leitura, escrita e edição podem acessar ou modificar conteúdo local conforme os caminhos utilizados.
+
+Tenha cuidado com arquivos contendo:
+
+- Senhas.
+- Tokens.
+- Chaves privadas.
+- Credenciais de nuvem.
+- Dados pessoais.
+- Informações proprietárias.
+
+### Provedores externos
+
+Quando um provedor remoto é utilizado, o contexto enviado ao modelo pode sair da máquina.
+
+Não envie código proprietário, credenciais ou informações confidenciais sem avaliar as políticas de privacidade e os termos do provedor.
+
+### Modelos locais
+
+O uso de Ollama reduz a dependência de serviços externos de inferência, mas não torna automaticamente todas as operações offline. Ferramentas com acesso à internet continuam podendo realizar conexões externas.
+
+### Limitações de modelos
+
+O desempenho do agente depende de:
+
+- Qualidade do modelo.
+- Capacidade de tool calling.
+- Tamanho do contexto.
+- Memória e recursos de hardware.
+- Qualidade das instruções.
+- Tratamento das respostas das ferramentas.
+
+O fallback parser pode ajudar com modelos que não utilizam o formato estruturado esperado, mas não elimina erros de interpretação.
+
+---
+
+## Testes e desenvolvimento
+
+O código está organizado em módulos independentes para facilitar manutenção e evolução.
+
+Principais áreas:
+
+- Interface e controle da sessão: `cli.py`.
+- Comunicação com modelos: `llm.py`.
+- Ferramentas e execução: `tools.py`.
+- Configuração: `config.py`.
+
+Para contribuir, recomenda-se testar:
+
+- Comunicação com cada provedor.
+- Respostas sem tool calling.
+- Chamadas estruturadas de ferramentas.
+- Respostas processadas pelo fallback parser.
+- Erros de conexão e timeouts.
+- Leitura, escrita e edição de arquivos.
+- Execução de comandos e tratamento de erros.
+- Persistência e carregamento de configurações.
+
+---
+
+## Estrutura do projeto
+
+```text
+opencode-lite/
+├── main.py
+├── __main__.py
+├── cli.py
+├── llm.py
+├── tools.py
+├── config.py
+├── run.sh
+├── requirements.txt
+└── docs/
+    └── index.html
+```
+
+---
+
+## Licença
+
+Consulte o arquivo de licença presente no repositório para conhecer as condições de uso, modificação e distribuição.
+
+O projeto utiliza bibliotecas e ferramentas de terceiros, cujas licenças devem ser respeitadas individualmente.
+
+---
+
+**Documentação complementar:** [OpenCode Lite — Documentação](https://tyagoalves.github.io/opencode-lite/)
+
+**Código-fonte:** [github.com/TyagoAlves/opencode-lite](https://github.com/TyagoAlves/opencode-lite)
